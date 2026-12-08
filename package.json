@@ -10,7 +10,6 @@
     "watch-compile": "tsc --watch",
     "bot": "nodemon -w dist -x node dist/bot.js",
     "dev": "concurrently npm:watch-compile npm:bot",
-    "compose": "compose.sh",
     "clean-messages": "npx tsx references/clean-messages.ts",
     "list-groups": "npx tsx scripts/list-bot-groups.ts",
     "unban-test-user": "npx tsx scripts/unban-test-user.ts",

@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+echo "ssh $*" >>"${FAKE_LOG:-/dev/null}"

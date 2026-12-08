@@ -13,26 +13,47 @@ Bot monitors a Telegram group chat (linked to a channel for comments). Each new 
 - [Services](services/) - Ban, reply, forwarding, logging, permissions, chat registry
 - [Deployment](deployment/) - Docker setup, production commands
 - [Configuration](configuration/) - Environment variables
-- [Incidents](incidents/) - Post-incident reports for production bugs
+- Incidents - Post-incident reports for production bugs — **local only**: `docs/incidents/` is gitignored, absent from fresh clones
 
 ## Modules
 
 ### bot.ts
-Entry point. Creates grammY `Bot` instance, registers handlers, starts polling.
+Entry point. Creates grammY `Bot` instance, registers handlers, syncs the scoped command
+menu for admins, starts the heartbeat, and starts polling with graceful shutdown.
 - `ban` command → `handleBanCommand(ctx)` (registered before message handler)
 - `unban` command → `handleUnbanCommand(ctx)` (registered after ban handler)
 - `message` event → `handleMessage(ctx)`
 - `edited_message` event → `handleMessage(ctx, true)`
 - `my_chat_member` event → `handleBotChatMemberUpdate(ctx)`
+- Startup → `syncCommandMenu(bot.api, BOT_ADMIN_IDS)` (see `commands.ts`)
+- `SIGTERM`/`SIGINT` → stop heartbeat, `bot.stop()`, exit 0 (see `shutdown.ts`)
 
 ### config.ts
 Loads environment variables via `dotenv` + `env-var`. Exports:
-- `API_KEY` — Telegram bot token (required)
-- `TEST_USER_ID` — Test user for unban script (required)
+- `BOT_TOKEN` — Telegram bot token (required)
 - `CHAT_ID` — Target group chat ID (required)
 - `ID_VIOLATIONS_LOG_CHANNEL` — Channel for forwarding violating messages (required)
 - `WHITELISTED_CHAT_IDS` — Comma-separated chat IDs exempt from moderation (optional)
 - `BOT_ADMIN_IDS` — Comma-separated user/channel IDs with bot-wide admin privileges (optional)
+
+`TEST_USER_ID` is not part of boot config — `scripts/unban-test-user.ts` reads it itself and is the only consumer.
+
+### commands.ts
+Scoped command menu — one table (`COMMANDS`: `ban`, `unban`) plus `syncCommandMenu(api, adminIds)`,
+which clears the default-scope menu and registers the menu per admin chat. Non-positive ids are
+skipped (`BOT_ADMIN_IDS` also carries channel/group ids used for sender-chat authorization, and
+Telegram has no command menus there). Every Telegram call is individually guarded: a failure is
+one logged line and never fatal.
+
+### heartbeat.ts
+`startHeartbeat(path, intervalMs)` — touches `/tmp/heartbeat` immediately and every 30 s.
+The image `HEALTHCHECK` reads its mtime (under 120 s = healthy). A failed touch never
+crashes the bot; the healthcheck flags it instead.
+
+### shutdown.ts
+`onShutdown(handler)` — one-shot `SIGTERM`/`SIGINT` registration so the shutdown handler
+runs exactly once per signal. `bot.ts` wires it to stop the heartbeat, call `bot.stop()`,
+and exit 0 (so `docker stop` returns well before its kill timeout).
 
 ### constants.ts
 Telegram system account IDs:
@@ -273,9 +294,11 @@ Multi-stage Docker build. See [Deployment](deployment/) for details.
 
 ```bash
 # Using bot.sh (recommended)
-./bot.sh compose    # Build and restart container
-./bot.sh update     # Pull changes and rebuild
-./bot.sh deploy     # Deploy to production server
+./bot.sh               # List all commands
+./bot.sh status        # Container state, health, image vs checkout
+./bot.sh up            # Cached build + start (where you run it)
+./bot.sh deploy        # Fetch, reset, rebuild on the server
+./bot.sh logs -f       # Follow logs (server by default)
 
 # Manual
 docker compose up --build -d   # Build and start

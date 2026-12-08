@@ -1,0 +1,10 @@
+node_modules
+dist
+.git
+data
+logs
+pulled
+docs
+.env*
+.worktrees
+.superpowers

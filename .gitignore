@@ -8,14 +8,14 @@ node_modules
 .env
 .env.*
 !.env.example
+deploy.env
 
 # Build outputs
 dist/
 
 # Ban logs
 logs/
-scripts/shell/pull-data.sh
-scripts/shell/deploy.sh
+pulled/
 
 # Data files
 data/chat-registry.json
@@ -30,9 +30,12 @@ docs/*
 !docs/README.md
 !docs/architecture/
 !docs/configuration/
+!docs/deployment/
 !docs/services/
 !docs/validators/
 
+# Private on purpose: incident reports stay local
+docs/incidents/
 # Keep deploy.md ignored (private deployment notes)
 docs/deployment/deploy.md
 # AI working files (superpowers)

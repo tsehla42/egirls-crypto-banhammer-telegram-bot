@@ -6,8 +6,11 @@ Project structure and message processing flow.
 
 ```
 src/
-  bot.ts                        # Entry point — registers handlers, starts polling, auto-retry, error handling
+  bot.ts                        # Entry point — handlers, command menu, heartbeat, polling, graceful shutdown
   config.ts                     # Environment variable loading (dotenv + env-var)
+  commands.ts                   # Scoped admin command menu (one table + sync, never throws)
+  heartbeat.ts                  # Touches /tmp/heartbeat for the container HEALTHCHECK
+  shutdown.ts                   # One-shot SIGTERM/SIGINT wiring
   constants.ts                  # Telegram system account IDs
   spam-rules.ts                 # Categorized regex spam rules with building blocks
   handlers/

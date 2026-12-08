@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+echo "git $*" >>"${FAKE_LOG:-/dev/null}"
+args=("$@")
+# skip a leading "-C <dir>"
+[[ "${args[0]:-}" == "-C" ]] && args=("${args[@]:2}")
+if [[ "${args[*]}" == "rev-parse --short HEAD" ]]; then
+  echo abc1234
+  exit 0
+fi
+PATH="${PATH#*:}" # drop the fakes dir, then call the real git
+exec git "$@"

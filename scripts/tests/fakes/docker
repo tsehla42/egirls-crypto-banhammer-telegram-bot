@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+echo "docker $*" >>"${FAKE_LOG:-/dev/null}"
+[[ -n "${FAKE_DOCKER_OUT:-}" ]] && printf '%s\n' "$FAKE_DOCKER_OUT"
+exit 0

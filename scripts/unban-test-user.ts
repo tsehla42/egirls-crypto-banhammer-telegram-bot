@@ -1,5 +1,6 @@
 import { Api } from "grammy";
-import { API_KEY, TEST_USER_ID } from "../src/config";
+import env from "env-var";
+import { BOT_TOKEN } from "../src/config";
 import { getAllBotGroups } from "./list-bot-groups";
 
 /**
@@ -8,8 +9,11 @@ import { getAllBotGroups } from "./list-bot-groups";
  * Usage: npm run unban-test-user
  */
 
+// Script-only setting: required here, never at bot boot.
+const TEST_USER_ID = env.get("TEST_USER_ID").required().asIntPositive();
+
 const unbanTestUser = async () => {
-  const api = new Api(API_KEY as string);
+  const api = new Api(BOT_TOKEN as string);
 
   console.log(`🔍 Finding all groups where bot has ban permissions...\n`);
 

@@ -15,7 +15,7 @@ Telegram bot for moderating group chats against spam accounts. Written in TypeSc
 - [Services](docs/services/) — Ban, reply, forwarding, logging, permissions, chat registry
 - [Deployment](docs/deployment/) — Dockerfile, docker-compose, bot.sh commands
 - [Configuration](docs/configuration/) — Environment variables, log format
-- [Incidents](docs/incidents/) — Post-incident reports, prevention checklists
+- Incidents — Post-incident reports, prevention checklists. **Local only**: `docs/incidents/` is gitignored (not present in fresh clones)
 
 ## Code Conventions
 
@@ -31,12 +31,14 @@ Telegram bot for moderating group chats against spam accounts. Written in TypeSc
 - Do not commit changes without user approval
 - Spam rules live in `src/spam-rules.ts` — they directly control who gets banned; all entries must be regex with the `i` flag
 - Do not add multi-line comment blocks in `src/spam-rules.ts` — provenance/notes go inline on the rule's own line (`/pattern/i, // comment`)
-- Do not use unescaped angle brackets in strings sent with `parse_mode: "HTML"` — `<` must be `&lt;`, `>` must be `&gt;` unless it's a known Telegram tag (`<b>`, `<i>`, `<code>`, `<a>`). See [Incidents](docs/incidents) for a real example of this causing silent failures.
+- Do not use unescaped angle brackets in strings sent with `parse_mode: "HTML"` — `<` must be `&lt;`, `>` must be `&gt;` unless it's a known Telegram tag (`<b>`, `<i>`, `<code>`, `<a>`). See the incident report in `docs/incidents/` (local, gitignored) for a real example of this causing silent failures.
 
 ## Operations
 
-- Pull bot logs from prod: `./bot.sh pull-data`
-- Run tests: `npm test`
+- **Command menu:** `./bot.sh` (no args) lists every command; `./bot.sh <name> --help` shows one. Commands that talk to the server (`status`, `logs`, `deploy`, `restart`, `stop`, `pull-logs`, `pull-data`, `version`) need a local `deploy.env` — `cp deploy.env.example deploy.env` (gitignored; the real SSH host lives in `~/.ssh/config`).
+- Run tests: `./bot.sh test` (bot.sh contract suite + `npx tsc --noEmit` + vitest) or `npm test`
+- Pull bot logs from prod: `./bot.sh pull-logs` → `pulled/<date>/logs/`; chat registry: `./bot.sh pull-data` → `pulled/<date>/data/`
+- Local dev: `./bot.sh dev` — needs `.env` (`cp .env.example .env`; the bot token setting is `BOT_TOKEN`)
 - **Spam rule batches:** `npm run probe -- <file>` (JSON array, `---`-separated text, or `-` for stdin) runs messages through the real pipeline (banned_channel → mixed → keyword → greek → korean → chinese). PASSED = needs new rules (analyze full text); FLAGGED = harvest extra markers from the `also matches` lines. **Pasted batches may include chat-log decorations — `[date] username:` header lines and `Forwarded from <name>` lines; strip both, only the message body is real text (`validateMessage` never sees forward headers).** After adding rules: re-probe → promote batch to `src/validators/__tests__/recentSpamMessages.test.ts` → `npm test` → increment `version` in `package.json` by 0.0.1 → `npm install` to update the lockfile
 
 **Version bumping:** increment `version` **once per changeset**, not per batch. If several spam batches were handled in one working session (same session, one delivery), a single +0.0.1 covers all of them — three batches in a day = `x.y.z` → `x.y.(z+1)`, not +3.

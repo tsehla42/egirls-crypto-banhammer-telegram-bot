@@ -10,8 +10,7 @@ Loaded via `dotenv` (in non-production) and validated via `env-var` in `src/conf
 
 | Variable | Type | Description |
 |----------|------|-------------|
-| `API_KEY` | string | Telegram bot token from BotFather |
-| `TEST_USER_ID` | positive integer | User ID for the unban test script |
+| `BOT_TOKEN` | string | Telegram bot token from BotFather |
 | `CHAT_ID` | negative integer | Target group chat ID |
 | `ID_VIOLATIONS_LOG_CHANNEL` | negative integer | Chat ID where violating messages are forwarded for logging |
 
@@ -20,14 +19,15 @@ Loaded via `dotenv` (in non-production) and validated via `env-var` in `src/conf
 | Variable | Type | Default | Description |
 |----------|------|---------|-------------|
 | `WHITELISTED_CHAT_IDS` | comma-separated numbers | `""` (empty) | Chat IDs exempt from moderation. Messages in these chats are completely ignored. |
+| `TEST_USER_ID` | positive integer | none | User ID for the unban test script. Read only by `scripts/unban-test-user.ts`; the bot does not need it to boot. |
 
 ### .env.example
 
 ```env
 # Required: Telegram bot token (from BotFather)
-API_KEY="0000000000:AAA_AAaAAaAaA_AAa_aAAAaaAaaaAAAaA_A"
+BOT_TOKEN="0000000000:AAA_AAaAAaAaA_AAa_aAAAaaAaaaAAAaA_A"
 
-# Required: ID of a test user to unban
+# Optional: ID of a test user — read only by scripts/unban-test-user.ts (not required at boot)
 TEST_USER_ID=0000000000
 
 # Required: Your Telegram group chat ID

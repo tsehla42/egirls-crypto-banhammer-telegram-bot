@@ -1,7 +1,7 @@
 import { Api } from "grammy";
 import { readdirSync } from "fs";
 import { join } from "path";
-import { API_KEY } from "../src/config";
+import { BOT_TOKEN } from "../src/config";
 import { getActiveChatIds } from "../src/services/ChatRegistryService";
 
 /**
@@ -89,7 +89,7 @@ const getBotStatusInChat = async (api: Api, chatId: number): Promise<GroupInfo |
  * @param silent - If true, suppress console output (useful when importing)
  */
 export const getAllBotGroups = async (silent = false): Promise<GroupInfo[]> => {
-  const api = new Api(API_KEY as string);
+  const api = new Api(BOT_TOKEN as string);
   const chatIds = getAllKnownChatIds();
 
   if (chatIds.length === 0) {
