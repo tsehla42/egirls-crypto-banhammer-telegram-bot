@@ -35,3 +35,5 @@ docs/*
 
 # Keep deploy.md ignored (private deployment notes)
 docs/deployment/deploy.md
+# AI working files (superpowers)
+.superpowers/

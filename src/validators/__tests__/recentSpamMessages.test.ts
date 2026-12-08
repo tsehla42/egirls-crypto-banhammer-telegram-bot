@@ -276,6 +276,30 @@ describe('Turkic language rule (Nov 19 2026)', () => {
   }
 });
 
+describe('Dec 8 2026 batch', () => {
+  const dec8Spam: { id: string; text: string; expectedRule: ExpectedRule }[] = [
+    { id: 'smm-specialist-ua', text: 'Шукаємо SMM-спеціаліста!\n\n📍 Віддалена робота — місто не має значення\n💰 Оплата: 35 000–50 000 грн\n⏰ Гнучкий графік\n💻 Ведення соціальних мереж, створення контент-планів, написання текстів та аналіз статистики\n✨ Креативність, відповідальність та розуміння сучасних трендів\n🎓 Досвід буде перевагою, але готові розглянути кандидатів без досвіду\n\n📩 Пишіть менеджерам: @Danil_HRrr / @OleksglavHR', expectedRule: 'mixed_rule' },
+    { id: 'podrabotka-na-paru-chasov', text: 'Здраствуйте, на завтра нужно  2 человека ,есть подработка на пару часов ,заплачу по 3 тысячи ,писать в лс', expectedRule: 'keyword_rule' },
+    { id: 'srochnyy-zarabotok-bairon', text: '🔥Срочный Заработок🔥\n         Без Вложений \n         Без Опыта\n    Возраст 18-30 лет👍\nПиши Сюда ▶️@Bairon_565', expectedRule: 'keyword_rule' },
+    { id: 'premium-kopy-luksu', text: 'Твій секрет дорогого образу 👜✨\n\nТут я зібрала найкращі преміум-копії люксу. Жодних компромісів:\n❌ Ніяких переплат за логотип\n✅ Ідеальні деталі та якість, не відмінна від оригіналу\n✅ Компліменти та питання «Це оригінал?» — гарантовані\n\nПовний каталог з актуальними моделями та цінами вже чекає на тебе в моєму основному каналі.\n\nОбирай своє за посиланням нижче 👇', expectedRule: 'keyword_rule' },
+    { id: 'kopy-za-kopiyky', text: 'Виглядає дорого, але ви переплачуєте. Я ношу такі ж копії за копійки, дивіться у мене в профілі 😉', expectedRule: 'keyword_rule' },
+    { id: 'rabota-kiev-zhil-e-vladislavhr', text: 'Работа в Киеве!\nБез опыта и вложений.\nЖилье предоставляем.\nВсему обучим.\nВозраст 18-30 лет\n\nПодробно▶️@VladislavHR', expectedRule: 'mixed_rule' },
+    { id: 'robota-v-onlayn-chati', text: '💬 Є робота в онлайн-чаті!\n\nКомфортний формат роботи — лише листування, без офісів та зайвої метушні.\n\nЗацікавило? Дізнайся більше про умови та можливості 👇\n\n👉 ДІЗНАТИСЯ БІЛЬШЕ (https://t.me/OnlineRobotaUKRbot)', expectedRule: 'keyword_rule' },
+    { id: 'shukaemo-pratsivnykiv-bot', text: '🌿 Шукаємо працівників на актуальні вакансії!\n\nХочеш працювати в комфортних умовах без зайвого стресу?\n\nНа тебе чекають:\n— Різні напрямки роботи\n— Зручний графік\n— Своєчасні виплати\n— Підтримка на початку роботи\n\n💬 Зацікавила пропозиція? Напиши нам — розповімо більше про вакансії та умови!\n\n👉 ДІЗНАТИСЯ БІЛЬШЕ (https://t.me/RobotaInternationalbot)\nhttps://t.me/RobotaInternationalbot', expectedRule: 'keyword_rule' },
+    { id: 'sposob-podnyat-10000', text: 'есть способ поднять 10 000 , тебе сюда - @nick11224455', expectedRule: 'keyword_rule' },
+    { id: 'sposob-podnyat-10000-dup', text: 'есть способ поднять 10 000 , тебе сюда - @nick11224455', expectedRule: 'keyword_rule' },
+    { id: 'shukaemo-onlayn-administratora', text: '🌿 Шукаємо онлайн-адміністратора!\n\nХочеш працювати в комфортному форматі, без зайвої метушні та стресу?\n\nНа тебе чекає спокійна робоча атмосфера, нескладні завдання та підтримка на початку роботи.\n\n💬 Зацікавила пропозиція? Напиши нам — розповімо більше про вакансію та умови!\n\n👉 ДІЗНАТИСЯ БІЛЬШЕ', expectedRule: 'keyword_rule' },
+  ];
+
+  for (const { id, text, expectedRule } of dec8Spam) {
+    it(`${id} triggers ${expectedRule}`, () => {
+      const result = validateMessage(text);
+      expect(result.isValid).toBe(false);
+      expect(result.ruleName).toBe(expectedRule);
+    });
+  }
+});
+
 describe('Legitimate messages around new rules should pass', () => {
   const legitimateMessages = [
     'Привіт! Як твої справи?',
@@ -326,6 +350,19 @@ describe('Legitimate messages around new rules should pass', () => {
     'Скину @joker_style фото пізніше',
     'Посилання namios вже не працює',
     'Süleyman зателефонує пізніше', // boundary guard — 1 Turkic char is below the ≥2 fingerprint threshold
+    // Dec 8 2026 rule guards: same words, no spam template
+    'Нужно два человека помочь з переездом завтра', // spelled-out number — digit staffing rule must not fire
+    'Якщо є спосіб підняти настрій — пиши, придумаю', // UA wording, no RU "есть способ поднять" lure phrase
+    'Преміум-клас телевізор привезли сьогодні', // "преміум-" prefix alone — копі required
+    'Дивіться, у мене в профілі нове фото з відпустки', // comma breaks the redirect phrase
+    'Розповімо більше про проєкт після дзвінка', // "розповімо більше" without вакансі template
+    'Можно написать в лс позже, по работе есть вопрос', // "написать в лс" ≠ banned "писать в лс" CTA
+    'Заплачу по счёту завтра, сегодня не успею', // "заплачу по" without thousands lure
+    'Заработок вышел скромным, не жалуюсь', // "заработок" without "срочн" prefix
+    'Зарплата раз в неделю, без переработок', // plain "недел" must pass — L321 now only bans single-Latin-"е" obfuscations (нeдели)
+    'Робота в чаті ведеться цілодобово, дублюй в тікет', // "робота в чаті" without "онлайн-" funnel frame
+    'Працівників шукаємо на підробіток у вихідні', // reversed word order — template phrase must not fire
+    'Работа без вложений, без опыта? Не ведитесь на это', // comma separates — adjacency rule must not fire
   ];
 
   for (const text of legitimateMessages) {

@@ -51,3 +51,8 @@ Telegram bot for moderating group chats against spam accounts. Written in TypeSc
 
 - Use context7 to get info about grammY and Telegram Bot API
 - Use `fd` and `rg` in terminal, preferable over `grep` and `find`
+
+## Todo
+
+If `docs/todo.md` exists, read it and suggest a relevant item to the human partner at the
+start or end of a session. It is gitignored (owner's private backlog) — never commit it.
